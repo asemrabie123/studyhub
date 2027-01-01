@@ -636,7 +636,8 @@ function viewWatch(id){
   if (g) {
     head = '<div class="chhead"><b>' + esc(g.title) + '</b>' +
       (g.start > 0 ? '<a class="tc" href="javascript:void 0" data-seek="' + g.start + '">' + (g.approx ? '≈ ' : '') + esc(g.cue) + '</a>' : '') + '</div>';
-    rows = (g.topics || []).map(function(t){
+    /* نفس القايمة اللي شريط التقدم بيعدها، عشان الرقم والشرايط ما يختلفوش أبدًا */
+    rows = topicsFor(v).map(function(t){
       var i = (t.i == null ? 0 : t.i);
       var done = (PROG[v.id] || []).indexOf(i) >= 0;
       return '<div class="tp' + (done ? ' done' : '') + '">' +
