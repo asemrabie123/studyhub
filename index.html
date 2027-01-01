@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>الخلاصة</title>
+<script>(function(){try{var p=localStorage.getItem('sh_theme')||'system';var d=p==='dark'||(p==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,6 +15,7 @@
     --bg:#f5f7f9; --bg2:#eef2f5; --card:#ffffff; --ink:#0f1b2d; --ink2:#5b6b7f;
     --line:#e2e8ee; --acc:#0f766e; --acc-soft:#e6f4f1; --radius:14px;
     --shadow:0 1px 2px rgba(15,27,45,.05), 0 8px 24px rgba(15,27,45,.05);
+    --top:rgba(245,247,249,.92);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -28,7 +30,7 @@
   /* ---------- top bar ---------- */
   .top{
     position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:10px;
-    height:56px; padding:0 12px; background:rgba(245,247,249,.92);
+    height:56px; padding:0 12px; background:var(--top);
     backdrop-filter:saturate(160%) blur(10px); border-bottom:1px solid var(--line);
   }
   .hamb{
@@ -77,6 +79,10 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 
   .hero{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px}
+  .hero{flex-direction:column;align-items:stretch;gap:12px}
+  .herohead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .herohead h3{margin:0;font-size:16px;font-weight:700}
+  .hero .num{font-size:34px;letter-spacing:-.5px}
   .hero .num{font-size:30px;font-weight:700;color:var(--acc);line-height:1}
   .hero .lab{font-size:13px;color:var(--ink2);font-weight:600}
   .track{flex:1;min-width:180px;height:9px;border-radius:99px;background:var(--bg2);overflow:hidden}
@@ -111,7 +117,15 @@
   .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
 
   /* exams */
-  .exam{padding:14px;display:flex;gap:12px;align-items:center}
+  .exam{padding:13px 14px;display:flex;gap:14px;align-items:center}
+  .excirc{position:relative;width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;text-align:center}
+  .excirc svg{position:absolute;inset:0;width:76px;height:76px;transform:rotate(-90deg)}
+  .excirc .ring-bg{fill:none;stroke:var(--bg2);stroke-width:6}
+  .excirc .ring-fg{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;stroke-dasharray:207.35;transition:stroke-dashoffset .6s linear}
+  .excirc .cn{font-size:21px;font-weight:700;color:var(--acc);line-height:1;margin-top:-4px}
+  .excirc .cu{position:absolute;bottom:13px;font-size:10.5px;font-weight:700;color:var(--ink2)}
+  .exinfo{flex:1;min-width:0}
+  .exam .exwhen{margin-top:4px;font-size:12px;color:var(--acc);font-weight:700}
   .exam .dt{width:58px;flex:0 0 58px;text-align:center;border-radius:12px;background:var(--acc-soft);color:var(--acc);padding:7px 4px}
   .exam .dt b{display:block;font-size:18px;line-height:1}
   .exam .dt span{font-size:11px;font-weight:700}
@@ -179,6 +193,43 @@
   .empty{padding:26px 16px;text-align:center;color:var(--ink2);font-size:13.5px}
   .reader{overflow:hidden;padding:0;height:calc(100vh - 210px);min-height:420px}
   .reader iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+
+  /* ---------- theme ---------- */
+  html[data-theme="dark"]{
+    --bg:#0a1220; --bg2:#131e2e; --card:#101a28; --ink:#e9eff7; --ink2:#9aabc0;
+    --line:#22303f; --acc:#2dd4bf; --acc-soft:#0f2f2b;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.35);
+    --top:rgba(10,18,32,.92);
+  }
+  html[data-theme="dark"] .brand .mark{background:var(--acc);color:#062a25}
+  html[data-theme="dark"] .brand .mark svg{stroke:#062a25}
+  html[data-theme="dark"] .player{background:#050b14}
+  html[data-theme="dark"] .row .th{background:#16222f}
+  html[data-theme="dark"] .reader iframe{background:#0a1220}
+  .tpop{position:relative;flex:0 0 auto}
+  .tbtn{
+    width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+    display:flex;align-items:center;justify-content:center;color:var(--ink)
+  }
+  .tbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tbtn .ic-moon{display:none}
+  html[data-theme="dark"] .tbtn .ic-sun{display:none}
+  html[data-theme="dark"] .tbtn .ic-moon{display:block}
+  .tmenu{
+    position:absolute;top:46px;inset-inline-end:0;min-width:190px;padding:6px;z-index:45;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    display:none;flex-direction:column;gap:2px
+  }
+  .tmenu.open{display:flex}
+  .tmenu button{
+    display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border:0;border-radius:10px;
+    background:transparent;color:var(--ink);font-size:14px;font-weight:600;text-align:start
+  }
+  .tmenu button:hover{background:var(--bg2)}
+  .tmenu button .em2{font-size:15px;line-height:1;width:20px;text-align:center}
+  .tmenu button .chk{margin-inline-start:auto;color:var(--acc);font-weight:700;opacity:0}
+  .tmenu button.on{color:var(--acc);background:var(--acc-soft)}
+  .tmenu button.on .chk{opacity:1}
 </style>
 </head>
 <body>
@@ -193,6 +244,17 @@
   </div>
   <div class="spacer"></div>
   <span class="pill" id="pill" dir="ltr">0%</span>
+  <div class="tpop">
+    <button class="tbtn" id="tbtn" aria-label="المظهر" aria-haspopup="true" aria-expanded="false">
+      <svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24"><path d="M20.5 14.6A8.6 8.6 0 019.4 3.5a8.6 8.6 0 1011.1 11.1z"/></svg>
+    </button>
+    <div class="tmenu" id="tmenu" role="menu" aria-label="المظهر">
+      <button type="button" role="menuitemradio" data-theme-opt="light"><span class="em2">☀️</span> فاتح <span class="chk">✓</span></button>
+      <button type="button" role="menuitemradio" data-theme-opt="dark"><span class="em2">🌙</span> داكن <span class="chk">✓</span></button>
+      <button type="button" role="menuitemradio" data-theme-opt="system"><span class="em2">📱</span> زي النظام <span class="chk">✓</span></button>
+    </div>
+  </div>
 </header>
 
 <div class="wrap">
@@ -352,16 +414,49 @@ function countdown(iso){
   if (days === 1) return 'بكره';
   return 'فاضل ' + ar(days) + ' يوم';
 }
+function remaining(iso){
+  var t = new Date(iso).getTime();
+  if (isNaN(t)) return { big:'', unit:'', frac:0 };
+  var ms = t - Date.now();
+  if (ms <= 0) return { big:'٠', unit:'بدأ', frac:0 };
+  var hrs = ms / 3600000;
+  if (hrs >= 24) return { big: ar(Math.ceil(hrs / 24)), unit: 'يوم', frac: 1 };
+  var hh = Math.floor(hrs);
+  if (hh >= 1) return { big: ar(hh), unit: 'ساعة', frac: hrs / 24 };
+  return { big: ar(Math.max(0, Math.floor(ms / 60000))), unit: 'دقيقة', frac: hrs / 24 };
+}
 function cardExam(x){
   var d = new Date(x.start);
+  var place = x.place || 'جامعة بني سويف الأهلية';
   var day = isNaN(d) ? '' : ar(d.getDate());
   var mon = isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { month:'short' });
-  var place = x.place || 'جامعة بني سويف الأهلية';
-  return '<div class="exam card"><div class="dt"><b>' + day + '</b><span>' + mon + '</span></div>' +
-    '<div style="flex:1;min-width:0"><h3 dir="auto">' + esc(x.name) + '</h3>' +
-    '<p>' + esc(place) + (x.online ? ' · أونلاين' : '') +
-      (isNaN(d) ? '' : ' · <bdi dir="ltr">' + ar(d.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' })) + '</bdi>') + '</p></div>' +
-    '<span class="cd">' + esc(countdown(x.start)) + '</span></div>';
+  var time = isNaN(d) ? '' : ar(d.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' }));
+  var r = remaining(x.start);
+  var C = 207.35;
+  return '<div class="exam card">' +
+    '<div class="excirc" data-start="' + esc(String(x.start || '')) + '">' +
+      '<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="ring-bg" cx="38" cy="38" r="33"></circle>' +
+      '<circle class="ring-fg" cx="38" cy="38" r="33" style="stroke-dashoffset:' + (C * (1 - r.frac)).toFixed(1) + '"></circle></svg>' +
+      '<span class="cn">' + r.big + '</span><span class="cu">' + r.unit + '</span>' +
+    '</div>' +
+    '<div class="exinfo"><h3 dir="auto">' + esc(x.name) + '</h3>' +
+      '<p>' + esc(place) + (x.online ? ' · أونلاين' : '') + '</p>' +
+      '<p class="exwhen">' + day + ' ' + mon + (time ? ' · ' + time : '') + '</p></div>' +
+  '</div>';
+}
+function startTicker(){
+  if (window.__tick) clearInterval(window.__tick);
+  window.__tick = setInterval(function(){
+    var els = document.querySelectorAll('.excirc');
+    if (!els.length) { clearInterval(window.__tick); window.__tick = null; return; }
+    for (var i = 0; i < els.length; i++){
+      var el = els[i], r = remaining(el.getAttribute('data-start'));
+      var n = el.querySelector('.cn'), u = el.querySelector('.cu'), fg = el.querySelector('.ring-fg');
+      if (n && n.textContent !== r.big) n.textContent = r.big;
+      if (u && u.textContent !== r.unit) u.textContent = r.unit;
+      if (fg) fg.style.strokeDashoffset = (207.35 * (1 - r.frac)).toFixed(1);
+    }
+  }, 1000);
 }
 function rowTable(t){
   var u = fileUrls(t);
@@ -373,21 +468,22 @@ function rowTable(t){
 
 function heroBlock(){
   var st = overallStat();
-  return '<div class="hero card"><div class="numwrap"><div class="num" dir="ltr">' + ar(st.pct) + '%</div>' +
-    '<div class="lab">أنت خلصت قد إيه من الجراحة</div></div>' +
-    '<div style="flex:1;min-width:170px"><div class="track big"><i style="width:' + st.pct + '%"></i></div>' +
+  return '<div class="hero card"><div class="herohead">' +
+      '<h3>من المنهج</h3>' +
+      '<div class="num" dir="ltr">' + ar(st.pct) + '٪</div></div>' +
+    '<div class="track big"><i style="width:' + st.pct + '%"></i></div>' +
     '<div class="counts"><span>خلصت ' + ar(st.done) + ' من ' + ar(st.total) + ' موضوع</span>' +
     '<span>' + ar(DATA.videos.length) + ' فيديو</span><span>' + ar(DATA.playlists.length) + ' كورس</span>' +
-    '<span>' + ar(DATA.books.length) + ' كتاب</span></div></div></div>';
+    '<span>' + ar(DATA.books.length) + ' كتاب</span></div></div>';
 }
 function viewHome(){
   var last = null;
   try { last = localStorage.getItem('sh_last'); } catch(e){}
   var lastV = last ? DATA.videos.filter(function(v){ return v.id === last; })[0] : null;
-  var html = heroBlock();
-  html += '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2>' +
-      '<a class="more" href="#/exams">الكل</a></div><div class="rows">' +
+  var html = '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2>' +
+      '<a class="more" href="#/exams">الكل</a></div><div class="rows examsrow">' +
       (DATA.exams.length ? DATA.exams.map(cardExam).join('') : '<div class="empty card">مفيش امتحانات قادمة</div>') + '</div>';
+  html += heroBlock();
   if (lastV) {
     html += '<div class="sechead"><span class="bar"></span><h2>كمّل من حيث وقفت</h2></div>' +
       '<div class="rows">' + rowVideo(lastV) + '</div>';
@@ -501,6 +597,7 @@ function parse(){
   return h.split('/').filter(Boolean).map(decodeURIComponent);
 }
 function render(){
+  startTicker();
   if (!DATA) return;
   var p = parse(), view = document.getElementById('view'), html = '';
   var nav = 'home';
@@ -572,6 +669,57 @@ document.getElementById('hamb').addEventListener('click', function(){
 });
 document.getElementById('scrim').addEventListener('click', closeDrawer);
 window.addEventListener('hashchange', render);
+
+/* ================= theme ================= */
+var THEME_KEY = 'sh_theme';
+function themePref(){
+  try { return localStorage.getItem(THEME_KEY) || 'system'; } catch(e){ return 'system'; }
+}
+function systemDark(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyTheme(){
+  var p = themePref();
+  var dark = p === 'dark' || (p === 'system' && systemDark());
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', dark ? '#0a1220' : '#0f766e');
+  var bs = document.querySelectorAll('[data-theme-opt]');
+  for (var i = 0; i < bs.length; i++){
+    var on = bs[i].getAttribute('data-theme-opt') === p;
+    bs[i].classList.toggle('on', on);
+    bs[i].setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+}
+function setTheme(p){
+  try { localStorage.setItem(THEME_KEY, p); } catch(e){}
+  applyTheme();
+}
+(function themeUI(){
+  var btn = document.getElementById('tbtn'), menu = document.getElementById('tmenu');
+  if (!btn || !menu) return;
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  menu.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-theme-opt]') : null;
+    if (!b) return;
+    setTheme(b.getAttribute('data-theme-opt'));
+    menu.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('click', function(){ menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); });
+  menu.addEventListener('click', function(e){ e.stopPropagation(); });
+  if (window.matchMedia){
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onChange = function(){ if (themePref() === 'system') applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
+  applyTheme();
+})();
 
 /* ================= boot ================= */
 loadProg();
