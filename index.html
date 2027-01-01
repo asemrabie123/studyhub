@@ -504,9 +504,9 @@ function heroBlock(){
     '<span>' + ar(DATA.books.length) + ' كتاب</span></div></div>';
 }
 function viewHome(){
-  var html = '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2></div><div class="exrow">' +
+  var html = heroBlock();
+  html += '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2></div><div class="exrow">' +
       (DATA.exams.length ? DATA.exams.map(cardExam).join('') : '<div class="empty card">مفيش امتحانات قادمة</div>') + '</div>';
-  html += heroBlock();
   return html;
 }
 function viewCourses(){
