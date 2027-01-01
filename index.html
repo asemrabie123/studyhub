@@ -814,8 +814,8 @@ function wireWatch(){
       var note = document.getElementById('side-note');
       if (note) note.textContent = pct ? ('خلصت ' + ar(pct) + '% من مواضيع المنهج') : 'لسه ما بدأتش';
       var vobj = DATA.videos.filter(function(x){ return x.id === id; })[0];
-      var vbar = document.querySelector('.vtrack .track i');
-      if (vobj && vbar) vbar.style.width = videoPct(vobj) + '%';
+      var vtrack = document.querySelector('.vtrack');
+      if (vobj && vtrack) vtrack.innerHTML = vidTrack(vobj);
       syncBars(true);
     });
   });
