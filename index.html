@@ -158,6 +158,8 @@
   }
   @media (max-width:430px){ .grid{grid-template-columns:1fr} }
   .empty{padding:26px 16px;text-align:center;color:var(--ink2);font-size:13.5px}
+  .reader{overflow:hidden;padding:0;height:calc(100vh - 210px);min-height:420px}
+  .reader iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 </style>
 </head>
 <body>
@@ -277,13 +279,21 @@ function rowCourse(c){
       '<p>' + ar(vids.length) + ' فيديو</p></span>' +
     '<span class="go">' + ICON.chev + '</span></a>';
 }
+function fileUrls(x){
+  /* x.url / x.file  = a direct file URL (GitHub Releases or Pages) when the file lives there */
+  var direct = x.file || x.raw || '';
+  var id = x.fileId || x.id || '';
+  var view, dl;
+  if (direct) { view = direct; dl = direct; }
+  else { view = 'https://drive.google.com/file/d/' + id + '/preview'; dl = 'https://drive.google.com/uc?export=download&id=' + id; }
+  return { view: view, dl: dl, direct: !!direct };
+}
 function cardBook(b){
-  var open = 'https://drive.google.com/file/d/' + b.id + '/view';
-  var dl = 'https://drive.google.com/uc?export=download&id=' + b.id;
+  var u = fileUrls(b);
   return '<div class="bk card"><h3>' + esc(b.title) + '</h3>' +
     '<div class="meta">' + (b.pages ? ar(b.pages) + ' صفحة' : '') + (b.size ? ' · ' + mb(b.size) : '') + '</div>' +
-    '<div class="btns"><a class="btn" href="' + open + '" target="_blank" rel="noopener">' + ICON.read + ' اقرأ</a>' +
-    '<a class="btn ghost" href="' + dl + '" target="_blank" rel="noopener">' + ICON.down + ' تحميل</a></div></div>';
+    '<div class="btns"><a class="btn" href="#/read/book/' + encodeURIComponent(b.id) + '">' + ICON.read + ' قراءة</a>' +
+    '<a class="btn ghost" href="' + u.dl + '" target="_blank" rel="noopener" download>' + ICON.down + ' تحميل</a></div></div>';
 }
 function cardExam(x){
   var d = new Date(x.start);
@@ -294,12 +304,11 @@ function cardExam(x){
     '<div><h3>' + esc(x.name) + '</h3><p>' + (time ? time : '') + (x.online ? ' · أونلاين' : '') + '</p></div></div>';
 }
 function rowTable(t){
-  var open = t.view || ('https://drive.google.com/file/d/' + (t.fileId || t.id) + '/view');
-  var dl = t.url || ('https://drive.google.com/uc?export=download&id=' + (t.fileId || t.id));
+  var u = fileUrls(t);
   return '<div class="row card"><span class="txt"><h3>' + esc(t.title || t.name) + '</h3>' +
     '<p>' + esc(t.date || '') + (t.group ? ' · جروب ' + esc(t.group) : '') + '</p></span>' +
-    '<span class="btns" style="padding:0"><a class="btn" href="' + open + '" target="_blank" rel="noopener">اقرأ</a>' +
-    '<a class="btn ghost" href="' + dl + '" target="_blank" rel="noopener">تحميل</a></span></div>';
+    '<span class="btns" style="padding:0;max-width:190px"><a class="btn" href="#/read/table/' + encodeURIComponent(t.id || t.fileId) + '">' + ICON.read + ' قراءة</a>' +
+    '<a class="btn ghost" href="' + u.dl + '" target="_blank" rel="noopener" download>' + ICON.down + ' تحميل</a></span></div>';
 }
 
 function heroBlock(){
@@ -361,6 +370,17 @@ function viewCourse(name){
   html += '<div class="rows">' + vids.map(rowVideo).join('') + '</div>';
   return html;
 }
+function viewRead(kind, id){
+  var list = kind === 'table' ? DATA.tables : DATA.books;
+  var it = list.filter(function(x){ return String(x.id || x.fileId) === String(id); })[0];
+  if (!it) return '<div class="empty card">الملف مش موجود</div>';
+  var u = fileUrls(it);
+  var title = it.title || it.name || 'ملف';
+  return '<a class="back" href="#/' + (kind === 'table' ? 'tables' : 'books') + '">' + ICON.chev + ' رجوع</a>' +
+    '<div class="sechead" style="margin-top:0"><span class="bar"></span><h2>' + esc(title) + '</h2>' +
+      '<a class="more" href="' + u.dl + '" target="_blank" rel="noopener" download>تحميل</a></div>' +
+    '<div class="reader card"><iframe src="' + esc(u.view) + '" title="' + esc(title) + '"></iframe></div>';
+}
 function viewWatch(id){
   var v = DATA.videos.filter(function(x){ return x.id === id; })[0];
   if (!v) return '<div class="empty card">الفيديو مش موجود</div>';
@@ -396,6 +416,7 @@ function render(){
   else if (p[0] === 'tables'){ html = viewTables(); nav = 'tables'; }
   else if (p[0] === 'course' && p[1]){ html = viewCourse(p[1]); nav = 'courses'; }
   else if (p[0] === 'watch' && p[1]){ html = viewWatch(p[1]); nav = 'videos'; }
+  else if (p[0] === 'read' && p[1] && p[2]){ html = viewRead(p[1], p[2]); nav = p[1] === 'table' ? 'tables' : 'books'; }
   else html = viewHome();
   view.innerHTML = html;
   document.querySelectorAll('.navi').forEach(function(a){
