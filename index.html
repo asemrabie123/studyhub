@@ -117,15 +117,17 @@
   .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
 
   /* exams */
-  .exam{padding:13px 14px;display:flex;gap:14px;align-items:center}
-  .excirc{position:relative;width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;text-align:center}
-  .excirc svg{position:absolute;inset:0;width:76px;height:76px;transform:rotate(-90deg)}
-  .excirc .ring-bg{fill:none;stroke:var(--bg2);stroke-width:6}
-  .excirc .ring-fg{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;stroke-dasharray:207.35;transition:stroke-dashoffset .6s linear}
-  .excirc .cn{font-size:21px;font-weight:700;color:var(--acc);line-height:1;margin-top:-4px}
-  .excirc .cu{position:absolute;bottom:13px;font-size:10.5px;font-weight:700;color:var(--ink2)}
-  .exinfo{flex:1;min-width:0}
-  .exam .exwhen{margin-top:4px;font-size:12px;color:var(--acc);font-weight:700}
+  .exrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .excol{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:10px 2px 12px;min-width:0}
+  .excirc{position:relative;width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;text-align:center}
+  .excirc svg{position:absolute;inset:0;width:68px;height:68px;transform:rotate(-90deg)}
+  .excirc .ring-bg{fill:none;stroke:var(--bg2);stroke-width:6.5}
+  .excirc .ring-fg{fill:none;stroke:var(--acc);stroke-width:6.5;stroke-linecap:round;stroke-dasharray:207.35;transition:stroke-dashoffset .6s linear}
+  .excirc .cn{font-size:18px;font-weight:700;color:var(--acc);line-height:1;margin-top:-3px}
+  .excirc .cu{position:absolute;bottom:13px;font-size:9px;font-weight:700;color:var(--ink2)}
+  .exname{font-size:10.5px;font-weight:700;line-height:1.25;color:var(--ink);overflow-wrap:break-word;word-break:normal}
+  .explace{font-size:9px;color:var(--ink2);line-height:1.35;overflow-wrap:break-word}
+  .extime{font-size:10px;font-weight:700;color:var(--acc)}
   .exam .dt{width:58px;flex:0 0 58px;text-align:center;border-radius:12px;background:var(--acc-soft);color:var(--acc);padding:7px 4px}
   .exam .dt b{display:block;font-size:18px;line-height:1}
   .exam .dt span{font-size:11px;font-weight:700}
@@ -427,20 +429,18 @@ function remaining(iso){
 function cardExam(x){
   var d = new Date(x.start);
   var place = x.place || 'جامعة بني سويف الأهلية';
-  var day = isNaN(d) ? '' : ar(d.getDate());
-  var mon = isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { month:'short' });
   var time = isNaN(d) ? '' : ar(d.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' }));
   var r = remaining(x.start);
   var C = 207.35;
-  return '<div class="exam card">' +
+  return '<div class="excol">' +
     '<div class="excirc" data-start="' + esc(String(x.start || '')) + '">' +
       '<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="ring-bg" cx="38" cy="38" r="33"></circle>' +
       '<circle class="ring-fg" cx="38" cy="38" r="33" style="stroke-dashoffset:' + (C * (1 - r.frac)).toFixed(1) + '"></circle></svg>' +
       '<span class="cn">' + r.big + '</span><span class="cu">' + r.unit + '</span>' +
     '</div>' +
-    '<div class="exinfo"><h3 dir="auto">' + esc(x.name) + '</h3>' +
-      '<p>' + esc(place) + (x.online ? ' · أونلاين' : '') + '</p>' +
-      '<p class="exwhen">' + day + ' ' + mon + (time ? ' · ' + time : '') + '</p></div>' +
+    '<div class="exname" dir="auto">' + esc(x.name) + '</div>' +
+    '<div class="explace">' + esc(place) + (x.online ? ' · أونلاين' : '') + '</div>' +
+    (time ? '<div class="extime">' + time + '</div>' : '') +
   '</div>';
 }
 function startTicker(){
@@ -477,7 +477,7 @@ function heroBlock(){
 }
 function viewHome(){
   var html = '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2>' +
-      '<a class="more" href="#/exams">الكل</a></div><div class="rows examsrow">' +
+      '<a class="more" href="#/exams">الكل</a></div><div class="exrow">' +
       (DATA.exams.length ? DATA.exams.map(cardExam).join('') : '<div class="empty card">مفيش امتحانات قادمة</div>') + '</div>';
   html += heroBlock();
   return html;
@@ -496,7 +496,7 @@ function viewBooks(){
 }
 function viewExams(){
   if (!DATA.exams.length) return '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2></div><div class="empty card">مفيش امتحانات قادمة</div>';
-  return '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2></div><div class="rows">' +
+  return '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2></div><div class="exrow">' +
     DATA.exams.map(cardExam).join('') + '</div>';
 }
 function viewTables(){
