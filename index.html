@@ -476,26 +476,10 @@ function heroBlock(){
     '<span>' + ar(DATA.books.length) + ' كتاب</span></div></div>';
 }
 function viewHome(){
-  var last = null;
-  try { last = localStorage.getItem('sh_last'); } catch(e){}
-  var lastV = last ? DATA.videos.filter(function(v){ return v.id === last; })[0] : null;
   var html = '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2>' +
       '<a class="more" href="#/exams">الكل</a></div><div class="rows examsrow">' +
       (DATA.exams.length ? DATA.exams.map(cardExam).join('') : '<div class="empty card">مفيش امتحانات قادمة</div>') + '</div>';
   html += heroBlock();
-  if (lastV) {
-    html += '<div class="sechead"><span class="bar"></span><h2>كمّل من حيث وقفت</h2></div>' +
-      '<div class="rows">' + rowVideo(lastV) + '</div>';
-  }
-  html += '<div class="sechead"><span class="bar"></span><h2>الكورسات</h2>' +
-      '<a class="more" href="#/courses">الكل</a></div><div class="rows">' +
-      DATA.playlists.slice(0,4).map(rowCourse).join('') + '</div>';
-  html += '<div class="sechead"><span class="bar"></span><h2>أحدث الفيديوهات</h2>' +
-      '<a class="more" href="#/videos">الكل</a></div><div class="rows">' +
-      DATA.videos.slice(0,4).map(rowVideo).join('') + '</div>';
-  html += '<div class="sechead"><span class="bar"></span><h2>الكتب</h2>' +
-      '<a class="more" href="#/books">الكل</a></div><div class="grid">' +
-      DATA.books.slice(0,4).map(cardBook).join('') + '</div>';
   return html;
 }
 function viewCourses(){
