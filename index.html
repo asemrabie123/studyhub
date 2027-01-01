@@ -86,7 +86,7 @@
   .hero .num{font-size:34px;letter-spacing:-.5px}
   .hero .num{font-size:30px;font-weight:700;color:var(--acc);line-height:1}
   .hero .lab{font-size:13px;color:var(--ink2);font-weight:600}
-  .track{display:block;flex:1;min-width:180px;height:12px;border-radius:99px;background:var(--rail);border:1px solid var(--rail-line);overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,27,45,.10)}
+  .track{display:block;flex:0 0 auto;align-self:stretch;width:100%;min-width:0;height:12px;min-height:12px;border-radius:99px;background:var(--rail);border:1px solid var(--rail-line);overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,27,45,.10)}
   .track i{display:block;height:100%;min-width:0;background:var(--acc);border-radius:99px;transition:width .3s}
   html[data-theme="dark"] .track{box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
   .counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -143,7 +143,7 @@
   .cc .go svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
   .cc .meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink2);font-weight:600}
   .cc .meta bdi{color:var(--acc);font-weight:700}
-  .track.big{height:16px}
+  .track.big{height:16px;min-height:16px}
   .numwrap{min-width:120px}
   .exam h3{margin:0;font-size:14.5px;font-weight:700;text-align:start}
   .exam p{margin:2px 0 0;font-size:12.5px;color:var(--ink2)}
@@ -571,9 +571,14 @@ function viewWatch(id){
         '</div>';
     }).join('');
   } else {
-    var tps = topicsOf(v), dn = doneOf(v);
-    rows = tps.length ? tps.map(function(t,i){
-      return '<div class="tp' + (dn[i] ? ' done' : '') + '"><input type="checkbox" data-i="' + i + '"' + (dn[i] ? ' checked' : '') + '><span>' + esc(t) + '</span></div>';
+    var tps = topicsFor(v), arr = PROG[v.id] || [];
+    rows = tps.length ? tps.map(function(t){
+      var i = (t.i == null ? 0 : t.i), done = arr.indexOf(i) >= 0;
+      return '<div class="tp' + (done ? ' done' : '') + '">' +
+        '<input type="checkbox" data-i="' + i + '"' + (done ? ' checked' : '') + '>' +
+        '<span>' + esc(t.title) + '</span>' +
+        (t.start != null ? '<a class="tc" href="javascript:void 0" data-seek="' + t.start + '">' + (t.approx ? '≈ ' : '') + esc(t.t || '') + '</a>' : '') +
+        '</div>';
     }).join('') : '<div class="empty">مفيش مواضيع مسجلة للفيديو ده</div>';
     head = '<div class="chhead note">مفيش فصول بتوقيتات مسجلة للفيديو ده — دي مواضيعه بس.</div>';
   }
