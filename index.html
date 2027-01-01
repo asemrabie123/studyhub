@@ -259,6 +259,21 @@
     100%{transform:translate3d(var(--x),calc(var(--y) + 460px),0) rotate(var(--r));opacity:0}
   }
   @media (prefers-reduced-motion: reduce){ .confetti{display:none} }
+  /* مساعد الخلاصة */
+  .aiwrap{position:fixed;inset-inline-start:16px;bottom:18px;z-index:80}
+  .aifab{width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(15,118,110,.35);cursor:pointer}
+  .aipanel{width:min(360px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(15,27,45,.18);overflow:hidden;display:flex;flex-direction:column;max-height:min(520px,70vh)}
+  .aihead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:700}
+  .aihead .aix{background:none;border:0;font-size:20px;line-height:1;color:var(--ink2);cursor:pointer;padding:0 4px}
+  .aibody{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:120px}
+  .aibubble{max-width:86%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .aibubble.ai{background:var(--acc-soft);color:var(--ink);align-self:flex-start}
+  .aibubble.me{background:var(--acc);color:#fff;align-self:flex-end}
+  .aifoot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+  .aifoot .aiinp{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13px}
+  .aifoot .aibtn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:0 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .aimsg{display:none;padding:0 12px 10px;font-size:11.5px;color:#b91c1c}
+  .aimsg.on{display:block}
 </style>
 </head>
 <body>
@@ -694,6 +709,109 @@ function viewWatch(id){
     '<div class="card"><div class="topics">' + head + rows + '</div></div>';
 }
 
+
+/* ================= مساعد الخلاصة ================= */
+var CHAT_API = 'https://script.google.com/macros/s/AKfycbxGy11XxWzruj2zeZ2Qic-qxpOQzaA5HPN28AhwL7-tRzeEwPxczbXLjvPKXMYICdLBqg/exec';
+function chatId(){
+  var v = '';
+  try { v = localStorage.getItem('sh_cid') || ''; } catch(e){}
+  if (!v){
+    v = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    try { localStorage.setItem('sh_cid', v); } catch(e){}
+  }
+  return v;
+}
+function chatJsonp(q, id, resolve, reject){
+  var name = 'shcb' + Math.floor(Math.random() * 1e9);
+  var s = document.createElement('script');
+  var to = setTimeout(function(){ cleanup(); reject(new Error('timeout')); }, 25000);
+  function cleanup(){ clearTimeout(to); try { delete window[name]; } catch(e){} if (s.parentNode) s.parentNode.removeChild(s); }
+  window[name] = function(j){ cleanup(); resolve(j); };
+  s.onerror = function(){ cleanup(); reject(new Error('net')); };
+  s.src = CHAT_API + '?api=chat&cb=' + name + '&id=' + encodeURIComponent(id) + '&q=' + encodeURIComponent(q) + '&t=' + Date.now();
+  document.body.appendChild(s);
+}
+function chatAsk(q){
+  var id = chatId();
+  return new Promise(function(resolve, reject){
+    var settled = false;
+    function ok(j){ if (!settled){ settled = true; resolve(j); } }
+    function fail(){ if (!settled){ settled = true; chatJsonp(q, id, resolve, reject); } }
+    try {
+      fetch(CHAT_API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ q: q, id: id }) })
+        .then(function(r){ return r.json(); })
+        .then(ok)
+        .catch(fail);
+    } catch(e){ fail(); }
+  });
+}
+function aiFab(){
+  var w = el('div', 'aiwrap');
+  w.innerHTML = '<button class="aifab" type="button" aria-label="مساعد الخلاصة">' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg>' +
+    '</button>' +
+    '<div class="aipanel" style="display:none">' +
+      '<div class="aihead"><span>مساعد الخلاصة</span><button class="aix" type="button" aria-label="إغلاق">×</button></div>' +
+      '<div class="aibody" id="aibody"></div>' +
+      '<div class="aifoot"><input class="aiinp" id="aiinp" placeholder="اكتب سؤالك..." maxlength="800">' +
+        '<button class="aibtn" id="aisend" type="button">إرسال</button></div>' +
+      '<div class="aimsg" id="aimsg"></div>' +
+    '</div>';
+  var panel = w.querySelector('.aipanel');
+  var body = w.querySelector('#aibody');
+  var inp = w.querySelector('#aiinp');
+  var msg = w.querySelector('#aimsg');
+  var fab = w.querySelector('.aifab');
+  function bubble(role, text){
+    var b = el('div', 'aibubble ' + (role === 'user' ? 'me' : 'ai'));
+    b.textContent = text;
+    body.appendChild(b);
+    body.scrollTop = body.scrollHeight;
+    return b;
+  }
+  function say(t){ msg.textContent = t || ''; msg.className = 'aimsg' + (t ? ' on' : ''); }
+  function save(list){ try { localStorage.setItem('sh_chat', JSON.stringify(list.slice(-20))); } catch(e){} }
+  function load(){ try { return JSON.parse(localStorage.getItem('sh_chat') || '[]') || []; } catch(e){ return []; } }
+  fab.onclick = function(){
+    panel.style.display = 'block';
+    fab.style.display = 'none';
+    if (!body.childElementCount){
+      var ms = load();
+      if (!ms.length) bubble('ai', 'أهلًا. أنا مساعدك في أي حاجة — المنهج أو أي سؤال تاني.');
+      ms.forEach(function(m){ bubble(m.role, m.text); });
+    }
+    inp.focus();
+  };
+  w.querySelector('.aix').onclick = function(){
+    panel.style.display = 'none';
+    fab.style.display = 'flex';
+  };
+  function send(){
+    var t = inp.value.trim();
+    if (!t) return;
+    inp.value = '';
+    say('');
+    bubble('user', t);
+    var wait = bubble('ai', '...');
+    chatAsk(t).then(function(r){
+      var ans = (r && r.answer) ? r.answer : ((r && r.error) ? r.error : 'مش قادر أرد دلوقتي، جرّب تاني بعد شوية.');
+      wait.textContent = ans;
+      body.scrollTop = body.scrollHeight;
+      if (r && r.error) say(r.error);
+      var ms = load();
+      ms.push({ role:'user', text:t }, { role:'ai', text:ans });
+      save(ms);
+    }).catch(function(){
+      var e = 'مش قادر أوصل للمساعد دلوقتي، جرّب تاني بعد شوية.';
+      wait.textContent = e;
+      say(e);
+    });
+  }
+  w.querySelector('#aisend').onclick = send;
+  inp.onkeydown = function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); send(); } };
+  return w;
+}
+
 /* ================= confetti ================= */
 var CKEY = 'sh_conf_v1', CONF = {};
 function loadConf(){
@@ -925,6 +1043,7 @@ fetch('data.json', { cache: 'no-store' })
       d.playlists = d.playlists.map(function(p){ return p; });
     }
     DATA = d;
+    try { document.body.appendChild(aiFab()); } catch(e) {}
     document.getElementById('n-courses').textContent = ar(d.playlists.length);
     var nv = document.getElementById('n-videos'); if (nv) nv.textContent = ar(d.videos.length);
     document.getElementById('n-books').textContent = ar(d.books.length);
