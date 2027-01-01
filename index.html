@@ -274,6 +274,31 @@
   .aifoot .aibtn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:0 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .aimsg{display:none;padding:0 12px 10px;font-size:11.5px;color:#b91c1c}
   .aimsg.on{display:block}
+
+.sch{margin:0 0 14px;padding:14px}
+.sch .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.sch .top b{font-size:14.5px}
+.sch .top span{font-size:11.5px;color:var(--muted,#64748b)}
+.sch .hint{font-size:12px;line-height:1.75;color:var(--muted,#64748b);margin:0 0 10px}
+.sch .wk{margin:14px 0 8px;font-size:13px;font-weight:700;color:var(--teal,#0f766e)}
+.sch .blk{margin:0 0 12px;border-radius:12px;padding:8px 10px;background:rgba(15,118,110,.05)}
+.sch .bt{font-size:12px;font-weight:700;margin-bottom:2px}
+.sch .bs{font-size:11px;line-height:1.6;color:var(--muted,#64748b);margin-bottom:6px}
+.sch .sday{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line,rgba(127,127,127,.22))}
+.sch .sday .dt{flex:0 0 74px;text-align:center}
+.sch .sday .dt b{display:block;font-size:12px;font-weight:700}
+.sch .sday .dt span{display:block;font-size:11px;color:var(--muted,#64748b);direction:ltr}
+.sch .sday .sl{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.sch .slot{font-size:12.5px;line-height:1.6}
+.sch .slot .lb{display:block;font-size:10.5px;font-weight:600;color:var(--muted,#64748b);direction:ltr}
+.sch .slot .lc{display:block;font-size:11.5px;font-weight:600;color:var(--teal,#0f766e)}
+.sch .slot .tx{display:block}
+.sch .sday.off{opacity:.62}
+.sch .off-t{font-size:12.5px;font-weight:600;color:#b45309}
+.sch .rnote{font-size:11px;line-height:1.6;color:var(--muted,#64748b);margin-top:4px}
+.sch .lg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.sch .lg i{font-style:normal;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(15,118,110,.12)}
+.sch .ft{font-size:11.5px;line-height:1.7;color:var(--muted,#64748b);margin-top:10px}
 </style>
 </head>
 <body>
@@ -636,6 +661,39 @@ function viewCourse(name){
   html += '<div class="rows">' + vids.map(rowVideo).join('') + '</div>';
   return html;
 }
+function schedHtml(s){
+  var out = '<div class="sch card"><div class="top"><b>' + esc(s.title || 'الجدول') + '</b>' +
+    '<span>' + esc((s.from || '') + (s.to ? ' — ' + s.to : '')) + '</span></div>';
+  if (s.note) out += '<p class="hint">' + esc(s.note) + '</p>';
+  (s.weeks || []).forEach(function(w){
+    out += '<div class="wk">' + esc(w.week || '') + '</div>';
+    (w.blocks || []).forEach(function(b){
+      out += '<div class="blk"><div class="bt">' + esc(b.title || '') + '</div>' +
+             (b.sub ? '<div class="bs">' + esc(b.sub) + '</div>' : '');
+      (b.rows || []).forEach(function(r){
+        out += '<div class="sday' + (r.off ? ' off' : '') + '">' +
+          '<div class="dt"><b>' + esc(r.day || '') + '</b><span>' + esc(r.date || '') + '</span></div>' +
+          '<div class="sl">';
+        if (r.span) out += '<div class="off-t">' + esc(r.span) + '</div>';
+        (r.slots || []).forEach(function(sl, i){
+          if (!sl) return;
+          var txt = typeof sl === 'string' ? sl : (sl.text || '');
+          var lec = (sl && sl.lect) ? sl.lect : '';
+          if (!txt && !lec) return;
+          out += '<div class="slot"><span class="lb">' + esc((r.cols || b.cols || [])[i] || '') + '</span>' +
+            (lec ? '<span class="lc">' + esc(lec) + '</span>' : '') +
+            (txt ? '<span class="tx">' + esc(txt) + '</span>' : '') + '</div>';
+        });
+        if (r.note) out += '<div class="rnote">' + esc(r.note) + '</div>';
+        out += '</div></div>';
+      });
+      out += '</div>';
+    });
+  });
+  if (s.key && s.key.length) out += '<div class="lg">' + s.key.map(function(k){ return '<i>' + esc(k[0]) + '</i>'; }).join('') + '</div>';
+  if (s.foot) out += '<div class="ft">' + esc(s.foot) + '</div>';
+  return out + '</div>';
+}
 function viewRead(kind, id){
   var list = kind === 'table' ? DATA.tables : DATA.books;
   var it = list.filter(function(x){ return String(x.id || x.fileId) === String(id); })[0];
@@ -643,10 +701,12 @@ function viewRead(kind, id){
   var u = fileUrls(it);
   var title = it.title || it.name || 'ملف';
   var backHref = kind === 'table' ? ('#/tables/' + encodeURIComponent((it.cats && it.cats[0]) || 'batch')) : ('#/books/' + encodeURIComponent(it.cat || 'surgery'));
+  var hasFile = !!(it.file || it.fileId);
+  var body = it.schedule ? schedHtml(it.schedule) : '';
+  if (hasFile) body += '<div class="reader card"><iframe src="' + esc(u.view) + '" title="' + esc(title) + '"></iframe></div>';
   return '<a class="back" href="' + backHref + '">' + ICON.chev + ' \u0631\u062c\u0648\u0639</a>' +
     '<div class="sechead" style="margin-top:0"><span class="bar"></span><h2>' + esc(title) + '</h2>' +
-      '<a class="more" href="' + u.dl + '" target="_blank" rel="noopener" download>تحميل</a></div>' +
-    '<div class="reader card"><iframe src="' + esc(u.view) + '" title="' + esc(title) + '"></iframe></div>';
+      (hasFile ? '<a class="more" href="' + u.dl + '" target="_blank" rel="noopener" download>تحميل</a>' : '') + '</div>' + body;
 }
 function guideFor(v){
   var g = null;
