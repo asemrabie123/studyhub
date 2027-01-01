@@ -132,6 +132,12 @@
   .exflag{font-size:9px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:999px;
     color:#b45309;background:rgba(245,158,11,.16);border:1px solid rgba(180,83,9,.28);white-space:nowrap}
   [data-theme="dark"] .exflag{color:#fbbf24;background:rgba(245,158,11,.15);border-color:rgba(251,191,36,.3)}
+  .exflag.post{white-space:normal;text-align:center;font-size:8.5px;line-height:1.3;padding:3px 6px}
+  .excirc.post .ring-fg{stroke:#f59e0b;stroke-dasharray:5 9;stroke-linecap:round;opacity:.6}
+  .excirc.post .pausemark{display:block;width:22px;height:22px;position:relative}
+  .excirc.post .pausemark::before,.excirc.post .pausemark::after{content:"";position:absolute;top:0;width:6px;height:22px;border-radius:3px;background:#f59e0b}
+  .excirc.post .pausemark::before{left:2px}
+  .excirc.post .pausemark::after{right:2px}
   .exam .dt{width:58px;flex:0 0 58px;text-align:center;border-radius:12px;background:var(--acc-soft);color:var(--acc);padding:7px 4px}
   .exam .dt b{display:block;font-size:18px;line-height:1}
   .exam .dt span{font-size:11px;font-weight:700}
@@ -468,6 +474,19 @@ function remaining(iso){
   return { big: ar(Math.max(0, Math.floor(ms / 60000))), unit: 'دقيقة', frac: hrs / 24 };
 }
 function cardExam(x){
+  if (x.postponed){
+    var pl = x.online ? 'أونلاين' : (x.place || 'جامعة بني سويف الأهلية');
+    return '<div class="excol">' +
+      '<div class="excirc post">' +
+        '<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="ring-bg" cx="38" cy="38" r="33"></circle>' +
+        '<circle class="ring-fg" cx="38" cy="38" r="33"></circle></svg>' +
+        '<span class="pausemark" aria-hidden="true"></span>' +
+      '</div>' +
+      '<div class="exname" dir="auto">' + esc(x.name) + '</div>' +
+      '<div class="exflag post">مؤجل — الأسبوع الجاي</div>' +
+      '<div class="explace">' + esc(pl) + '</div>' +
+    '</div>';
+  }
   var d = new Date(x.start);
   var place = x.online ? 'أونلاين' : (x.place || 'جامعة بني سويف الأهلية');
   var time = isNaN(d) ? '' : ar(d.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' }));
@@ -491,7 +510,9 @@ function startTicker(){
     var els = document.querySelectorAll('.excirc');
     if (!els.length) { clearInterval(window.__tick); window.__tick = null; return; }
     for (var i = 0; i < els.length; i++){
-      var el = els[i], r = remaining(el.getAttribute('data-start'));
+      var el = els[i];
+      if (!el.hasAttribute('data-start')) continue;
+      var r = remaining(el.getAttribute('data-start'));
       var n = el.querySelector('.cn'), u = el.querySelector('.cu'), fg = el.querySelector('.ring-fg');
       if (n && n.textContent !== r.big) n.textContent = r.big;
       if (u && u.textContent !== r.unit) u.textContent = r.unit;
