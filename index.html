@@ -240,6 +240,16 @@
   .tmenu button .chk{margin-inline-start:auto;color:var(--acc);font-weight:700;opacity:0}
   .tmenu button.on{color:var(--acc);background:var(--acc-soft)}
   .tmenu button.on .chk{opacity:1}
+  /* confetti (احتفال لما شريط يوصل ١٠٠٪) */
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+  .confetti i{position:absolute;display:block;border-radius:2px;will-change:transform,opacity;
+    animation:cfpop var(--d,2s) cubic-bezier(.2,.7,.3,1) var(--dl,0s) forwards}
+  @keyframes cfpop{
+    0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+    35%{transform:translate3d(calc(var(--x) * .6),var(--y),0) rotate(calc(var(--r) * .4));opacity:1}
+    100%{transform:translate3d(var(--x),calc(var(--y) + 460px),0) rotate(var(--r));opacity:0}
+  }
+  @media (prefers-reduced-motion: reduce){ .confetti{display:none} }
 </style>
 </head>
 <body>
@@ -279,7 +289,7 @@
     <div class="grp">
       <div class="cap">تقدّمك</div>
       <div style="padding:0 10px">
-        <div class="track" style="margin:8px 0 6px"><i id="side-track" style="width:0%"></i></div>
+        <div class="track" data-pb="ov" data-pb-alt="1" style="margin:8px 0 6px"><i id="side-track" style="width:0%"></i></div>
         <div style="font-size:12px;color:var(--ink2)" id="side-note">لسه ما بدأتش</div>
       </div>
     </div>
@@ -386,7 +396,7 @@ function embed(v, sec){
 }
 function vidTrack(v){
   var t = topicsFor(v).length, dn = doneCount(v), pct = t ? Math.round(dn * 100 / t) : 0;
-  return '<span class="track"><i style="width:' + pct + '%"></i></span>' +
+  return '<span class="track" data-pb="v:' + esc(v.id) + '"><i style="width:' + pct + '%"></i></span>' +
     '<span class="vmeta">\u062e\u0644\u0635\u062a ' + ar(dn) + ' \u0645\u0646 ' + ar(t) + ' \u0645\u0648\u0636\u0648\u0639 \u00b7 <bdi dir="ltr">' + ar(pct) + '%</bdi></span>';
 }
 var ICON = {
@@ -412,7 +422,7 @@ function rowCourse(c){
     '<span class="top"><span class="em">' + emojiFor(c.name) + '</span>' +
       '<h3>' + esc(c.name) + '</h3>' +
       '<span class="go">' + ICON.chev + '</span></span>' +
-    '<span class="track"><i style="width:' + st.pct + '%"></i></span>' +
+    '<span class="track" data-pb="c:' + esc(c.name) + '"><i style="width:' + st.pct + '%"></i></span>' +
     '<span class="meta"><bdi dir="ltr">' + ar(st.pct) + '%</bdi>' +
       '<span>' + ar(st.total) + ' موضوع · خلصت ' + ar(st.done) + '</span></span></a>';
 }
@@ -498,7 +508,7 @@ function heroBlock(){
   return '<div class="hero card"><div class="herohead">' +
       '<h3>من المنهج</h3>' +
       '<div class="num" dir="ltr">' + ar(st.pct) + '٪</div></div>' +
-    '<div class="track big"><i style="width:' + st.pct + '%"></i></div>' +
+    '<div class="track big" data-pb="ov"><i style="width:' + st.pct + '%"></i></div>' +
     '<div class="counts"><span>خلصت ' + ar(st.done) + ' من ' + ar(st.total) + ' موضوع</span>' +
     '<span>' + ar(DATA.videos.length) + ' فيديو</span><span>' + ar(DATA.playlists.length) + ' كورس</span>' +
     '<span>' + ar(DATA.books.length) + ' كتاب</span></div></div>';
@@ -658,6 +668,67 @@ function viewWatch(id){
     '<div class="card"><div class="topics">' + head + rows + '</div></div>';
 }
 
+/* ================= confetti ================= */
+var CKEY = 'sh_conf_v1', CONF = {};
+function loadConf(){
+  try { CONF = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch(e){ CONF = {}; }
+}
+function saveConf(){ try { localStorage.setItem(CKEY, JSON.stringify(CONF)); } catch(e){} }
+var CF_COLORS = ['#0f766e','#f59e0b','#ef4444','#3b82f6','#a855f7','#22c55e','#ec4899','#facc15'];
+function burst(anchor){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try {
+    var r = anchor.getBoundingClientRect();
+    var cx = Math.min(Math.max(r.left + r.width / 2, 40), window.innerWidth - 40);
+    var cy = Math.min(Math.max(r.top + r.height / 2, 70), window.innerHeight - 140);
+    var layer = document.createElement('div');
+    layer.className = 'confetti';
+    var n = window.innerWidth < 600 ? 34 : 58;
+    for (var k = 0; k < n; k++){
+      var p = document.createElement('i');
+      var ang = (-90 + (Math.random() * 150 - 75)) * Math.PI / 180;
+      var sp = 90 + Math.random() * 170;
+      p.style.setProperty('--x', (Math.cos(ang) * sp * (0.6 + Math.random() * 0.7)).toFixed(1) + 'px');
+      p.style.setProperty('--y', (-Math.abs(Math.sin(ang)) * sp * (0.9 + Math.random() * 0.7) - 40).toFixed(1) + 'px');
+      p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      p.style.setProperty('--d', (1.5 + Math.random() * 0.9).toFixed(2) + 's');
+      p.style.setProperty('--dl', (Math.random() * 0.16).toFixed(2) + 's');
+      p.style.background = CF_COLORS[k % CF_COLORS.length];
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.width = (5 + Math.random() * 5).toFixed(0) + 'px';
+      p.style.height = (7 + Math.random() * 6).toFixed(0) + 'px';
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 3200);
+  } catch(e){}
+}
+/* يقارن أشرطة التقدم المعروضة بحالتها المتذكَّرة.
+   fire=true معناها إن ده تغيير المستخدم الآن، فلو شريط وصل ١٠٠٪ لأول مرة نحتفل بيه. */
+function syncBars(fire){
+  var els = [].slice.call(document.querySelectorAll('[data-pb]'));
+  els.sort(function(a, b){
+    return (a.hasAttribute('data-pb-alt') ? 1 : 0) - (b.hasAttribute('data-pb-alt') ? 1 : 0);
+  });
+  var fired = false;
+  els.forEach(function(t){
+    var bar = t.querySelector('i');
+    if (!bar) return;
+    var w = parseFloat(bar.style.width);
+    if (isNaN(w)) return;
+    var key = t.getAttribute('data-pb');
+    if (w >= 99.5){
+      if (!CONF[key]){
+        CONF[key] = 1; saveConf();
+        if (fire && !fired){ burst(t); fired = true; }
+      }
+    } else if (CONF[key]){
+      delete CONF[key]; saveConf();
+    }
+  });
+}
+
 /* ================= router ================= */
 function parse(){
   var h = (location.hash || '#/').replace(/^#\/?/, '');
@@ -689,6 +760,7 @@ function render(){
   var tr = document.getElementById('side-track'); if (tr) tr.style.width = pct + '%';
   var note = document.getElementById('side-note');
   if (note) note.textContent = pct ? ('خلصت ' + ar(pct) + '% من مواضيع المنهج') : 'لسه ما بدأتش';
+  syncBars(false);
   closeDrawer();
   window.scrollTo(0, 0);
   wireWatch();
@@ -741,6 +813,10 @@ function wireWatch(){
       var tr = document.getElementById('side-track'); if (tr) tr.style.width = pct + '%';
       var note = document.getElementById('side-note');
       if (note) note.textContent = pct ? ('خلصت ' + ar(pct) + '% من مواضيع المنهج') : 'لسه ما بدأتش';
+      var vobj = DATA.videos.filter(function(x){ return x.id === id; })[0];
+      var vbar = document.querySelector('.vtrack .track i');
+      if (vobj && vbar) vbar.style.width = videoPct(vobj) + '%';
+      syncBars(true);
     });
   });
 }
@@ -808,6 +884,7 @@ function setTheme(p){
 
 /* ================= boot ================= */
 loadProg();
+loadConf();
 fetch('data.json', { cache: 'no-store' })
   .then(function(r){ return r.json(); })
   .then(function(d){
