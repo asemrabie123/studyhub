@@ -318,14 +318,18 @@ function emojiFor(name){
 }
 /* مواضيع الفيديو: من فصوله لو موجودة، وإلا من قائمة مواضيعه */
 function topicsFor(v){
+  var out;
   var g = guideFor(v);
   if (g && g.topics && g.topics.length) {
-    return g.topics.map(function(t, k){
+    out = g.topics.map(function(t, k){
       return { i: (t.i == null ? k : t.i), title: t.title, t: t.t, start: t.start, approx: t.approx };
     });
+  } else {
+    out = String(v.topics || '').split('·').map(function(s){ return s.trim(); })
+      .filter(Boolean).map(function(s, k){ return { i: k, title: s }; });
   }
-  return String(v.topics || '').split('·').map(function(s){ return s.trim(); })
-    .filter(Boolean).map(function(s, k){ return { i: k, title: s }; });
+  if (v.topicsLimit) out = out.slice(0, v.topicsLimit);
+  return out;
 }
 function doneCount(v){
   var a = PROG[v.id] || [];
@@ -635,7 +639,6 @@ function viewWatch(id){
     }).join('');
   } else {
     var tps = topicsFor(v), arr = PROG[v.id] || [];
-    if (v.topicsLimit) tps = tps.slice(0, v.topicsLimit);
     rows = tps.length ? tps.map(function(t){
       var i = (t.i == null ? 0 : t.i), done = arr.indexOf(i) >= 0;
       return '<div class="tp' + (done ? ' done' : '') + '">' +
