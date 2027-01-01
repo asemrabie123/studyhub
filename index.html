@@ -158,6 +158,9 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25)
   }
   .player .cover .play svg{width:24px;height:24px;fill:#fff;margin-inline-start:3px}
+  .fsbtn{position:absolute;inset-inline-start:8px;bottom:8px;width:34px;height:34px;border:0;border-radius:9px;
+    background:rgba(10,18,32,.72);color:#fff;display:flex;align-items:center;justify-content:center;z-index:2}
+  .fsbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .vt{margin:12px 0 4px;font-size:16.5px;font-weight:700}
   .vm{font-size:12.5px;color:var(--ink2);margin:0 0 12px}
   .topics{padding:6px 14px 14px}
@@ -361,6 +364,11 @@ function dateAr(iso){
     return d.toLocaleDateString('ar-EG', { day:'numeric', month:'long' });
   } catch(e){ return ''; }
 }
+function embed(v, sec){
+  return '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(v.yt) +
+    '?rel=0&playsinline=1&modestbranding=1' + (sec ? '&start=' + sec : '') +
+    '" title="' + esc(v.title || '') + '" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
+}
 var ICON = {
   play:'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',
   chev:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
@@ -428,7 +436,7 @@ function remaining(iso){
 }
 function cardExam(x){
   var d = new Date(x.start);
-  var place = x.place || 'جامعة بني سويف الأهلية';
+  var place = x.online ? 'أونلاين' : (x.place || 'جامعة بني سويف الأهلية');
   var time = isNaN(d) ? '' : ar(d.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' }));
   var r = remaining(x.start);
   var C = 207.35;
@@ -439,7 +447,7 @@ function cardExam(x){
       '<span class="cn">' + r.big + '</span><span class="cu">' + r.unit + '</span>' +
     '</div>' +
     '<div class="exname" dir="auto">' + esc(x.name) + '</div>' +
-    '<div class="explace">' + esc(place) + (x.online ? ' · أونلاين' : '') + '</div>' +
+    '<div class="explace">' + esc(place) + '</div>' +
     (time ? '<div class="extime">' + time + '</div>' : '') +
   '</div>';
 }
@@ -567,8 +575,9 @@ function viewWatch(id){
     head = '<div class="chhead note">مفيش فصول بتوقيتات مسجلة للفيديو ده — دي مواضيعه بس.</div>';
   }
   return '<a class="back" href="#/course/' + encodeURIComponent(v.subject || '') + '">' + ICON.chev + ' ' + esc(v.subject || 'الكورسات') + '</a>' +
-    '<div class="player" id="player"><div class="cover" id="cover"><img alt="" src="' + esc(v.thumb) + '">' +
-      '<span class="play">' + ICON.play + '</span></div></div>' +
+    '<div class="player" id="player">' + embed(v, 0) +
+      '<button class="fsbtn" id="fsbtn" type="button" aria-label="شاشة كاملة">' +
+        '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg></button></div>' +
     '<h2 class="vt">' + esc(v.title) + '</h2>' +
     '<p class="vm">' + esc(v.subject || '') + ' · خلصت <bdi dir="ltr">' + ar(videoPct(v)) + '%</bdi></p>' +
     '<div class="card"><div class="topics">' + head + rows + '</div></div>';
@@ -612,12 +621,28 @@ function wireWatch(){
     var v = DATA.videos.filter(function(x){ return x.id === parse()[1]; })[0];
     if (!v) return;
     var pl = document.getElementById('player');
-    pl.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(v.yt) +
-      '?rel=0&playsinline=1&autoplay=1' + (sec ? '&start=' + sec : '') +
-      '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    if (!pl) return;
+    var fs = document.getElementById('fsbtn');
+    pl.innerHTML = embed(v, sec) + (fs ? fs.outerHTML : '');
+    wireFs();
   }
-  var cover = document.getElementById('cover');
-  if (cover) cover.addEventListener('click', function(){ playAt(0); });
+  function wireFs(){
+    var b = document.getElementById('fsbtn'), pl = document.getElementById('player');
+    if (!b || !pl) return;
+    b.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      var box = pl;
+      try {
+        if (box.requestFullscreen) box.requestFullscreen();
+        else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+        else {
+          var fr = box.querySelector('iframe');
+          if (fr && fr.requestFullscreen) fr.requestFullscreen();
+        }
+      } catch(e){}
+    });
+  }
+  wireFs();
   document.querySelectorAll('[data-seek]').forEach(function(a){
     a.addEventListener('click', function(ev){
       ev.preventDefault();
