@@ -935,6 +935,15 @@ fetch('data.json', { cache: 'no-store' })
   .catch(function(e){
     document.getElementById('view').innerHTML = '<div class="empty card">مش قادر أحمّل المحتوى: ' + esc(e.message) + '</div>';
   });
+
+/* زيارة */
+try {
+  var _vz = new Image();
+  _vz.src = 'https://asemrabie.goatcounter.com/count'
+    + '?p=' + encodeURIComponent(location.pathname + (location.hash || ''))
+    + '&t=' + encodeURIComponent(document.title)
+    + '&r=' + encodeURIComponent(document.referrer || '');
+} catch (e) {}
 </script>
 </body>
 </html>
