@@ -116,6 +116,17 @@
   .exam .dt b{display:block;font-size:18px;line-height:1}
   .exam .dt span{font-size:11px;font-weight:700}
   .cd{background:var(--acc-soft);color:var(--acc);border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+  .cgrid{display:grid;grid-template-columns:1fr;gap:10px}
+  .cc{display:flex;flex-direction:column;gap:9px;padding:13px 14px}
+  .cc .top{display:flex;align-items:center;gap:10px}
+  .cc .em{width:38px;height:38px;border-radius:12px;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}
+  .cc h3{margin:0;font-size:15px;font-weight:700;flex:1;min-width:0}
+  .cc .go{color:var(--ink2)}
+  .cc .go svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+  .cc .meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink2);font-weight:600}
+  .cc .meta bdi{color:var(--acc);font-weight:700}
+  .track.big{height:11px}
+  .numwrap{min-width:120px}
   .exam h3{margin:0;font-size:14.5px;font-weight:700;text-align:start}
   .exam p{margin:2px 0 0;font-size:12.5px;color:var(--ink2)}
 
@@ -220,25 +231,51 @@ function loadProg(){
 function saveProg(){
   try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch(e){}
 }
-function topicsOf(v){
-  return String(v.topics || '').split('·').map(function(s){ return s.trim(); }).filter(Boolean);
+var EMO = { ortho:'🦴', plastic:'🩹', uro:'💧', neuro:'🧠', cardio:'🫀', anesth:'💉', general:'🔪', internal:'🩺' };
+function emojiFor(name){
+  var n = String(name || '').toLowerCase();
+  if (n.indexOf('neuro') >= 0) return EMO.neuro;
+  if (n.indexOf('ortho') >= 0) return EMO.ortho;
+  if (n.indexOf('plast') >= 0) return EMO.plastic;
+  if (n.indexOf('androlog') >= 0) return '🧬';
+  if (n.indexOf('uro') >= 0) return EMO.uro;
+  if (n.indexOf('cardio') >= 0) return EMO.cardio;
+  if (n.indexOf('anesth') >= 0 || n.indexOf('anes') >= 0) return EMO.anesth;
+  if (n.indexOf('internal') >= 0) return EMO.internal;
+  return EMO.general;
 }
-function doneOf(v){
+/* مواضيع الفيديو: من فصوله لو موجودة، وإلا من قائمة مواضيعه */
+function topicsFor(v){
+  var g = guideFor(v);
+  if (g && g.topics && g.topics.length) {
+    return g.topics.map(function(t, k){
+      return { i: (t.i == null ? k : t.i), title: t.title, t: t.t, start: t.start, approx: t.approx };
+    });
+  }
+  return String(v.topics || '').split('·').map(function(s){ return s.trim(); })
+    .filter(Boolean).map(function(s, k){ return { i: k, title: s }; });
+}
+function doneCount(v){
   var a = PROG[v.id] || [];
-  return topicsOf(v).map(function(_, i){ return a.indexOf(i) >= 0; });
+  return topicsFor(v).filter(function(t){ return a.indexOf(t.i) >= 0; }).length;
 }
 function videoPct(v){
-  var t = topicsOf(v).length; if (!t) return 0;
-  return Math.round(doneOf(v).filter(Boolean).length * 100 / t);
+  var t = topicsFor(v).length; if (!t) return 0;
+  return Math.round(doneCount(v) * 100 / t);
 }
-function overallPct(){
-  if (!DATA) return 0;
+function courseStat(name){
+  var vids = DATA.videos.filter(function(v){ return v.subject === name; });
   var total = 0, done = 0;
-  DATA.videos.forEach(function(v){
-    var t = topicsOf(v).length; total += t; done += doneOf(v).filter(Boolean).length;
-  });
-  return total ? Math.round(done * 100 / total) : 0;
+  vids.forEach(function(v){ total += topicsFor(v).length; done += doneCount(v); });
+  return { total: total, done: done, pct: total ? Math.round(done * 100 / total) : 0, videos: vids.length };
 }
+function overallStat(){
+  if (!DATA) return { total: 0, done: 0, pct: 0 };
+  var total = 0, done = 0;
+  DATA.videos.forEach(function(v){ total += topicsFor(v).length; done += doneCount(v); });
+  return { total: total, done: done, pct: total ? Math.round(done * 100 / total) : 0 };
+}
+function overallPct(){ return overallStat().pct; }
 
 /* ================= helpers ================= */
 function el(tag, cls, html){
@@ -279,16 +316,16 @@ function rowVideo(v){
     '<span class="go">' + ICON.chev + '</span></a>';
 }
 function rowCourse(c){
-  var vids = DATA.videos.filter(function(v){ return v.subject === c.name; });
-  var thumb = c.thumb || (vids[0] && vids[0].thumb) || '';
-  return '<a class="row card" href="#/course/' + encodeURIComponent(c.name) + '">' +
-    '<span class="th">' + (thumb ? '<img loading="lazy" alt="" src="' + esc(thumb) + '">' : '') + '</span>' +
-    '<span class="txt"><h3>' + esc(c.name) + '</h3>' +
-      '<p>' + ar(vids.length) + ' فيديو</p></span>' +
-    '<span class="go">' + ICON.chev + '</span></a>';
+  var st = courseStat(c.name);
+  return '<a class="cc card" href="#/course/' + encodeURIComponent(c.name) + '">' +
+    '<span class="top"><span class="em">' + emojiFor(c.name) + '</span>' +
+      '<h3>' + esc(c.name) + '</h3>' +
+      '<span class="go">' + ICON.chev + '</span></span>' +
+    '<span class="track"><i style="width:' + st.pct + '%"></i></span>' +
+    '<span class="meta"><bdi dir="ltr">' + ar(st.pct) + '%</bdi>' +
+      '<span>' + ar(st.total) + ' موضوع · خلصت ' + ar(st.done) + '</span></span></a>';
 }
 function fileUrls(x){
-  /* x.url / x.file  = a direct file URL (GitHub Releases or Pages) when the file lives there */
   var direct = x.file || x.raw || '';
   var id = x.fileId || x.id || '';
   var view, dl;
@@ -304,13 +341,16 @@ function cardBook(b){
     '<a class="btn ghost" href="' + u.dl + '" target="_blank" rel="noopener" download>' + ICON.down + ' تحميل</a></div></div>';
 }
 function countdown(iso){
-  var t = new Date(iso).getTime();
-  if (!t || isNaN(t)) return '';
-  var d = Math.ceil((t - Date.now()) / 86400000);
-  if (d < 0) return 'بدأ';
-  if (d === 0) return 'النهاردة';
-  if (d === 1) return 'بكره';
-  return 'فاضل ' + ar(d) + ' يوم';
+  var dt = new Date(iso);
+  if (isNaN(dt)) return '';
+  var now = new Date();
+  var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var d1 = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  var days = Math.round((d1 - d0) / 86400000);
+  if (days < 0) return 'بدأ';
+  if (days === 0) return 'النهاردة';
+  if (days === 1) return 'بكره';
+  return 'فاضل ' + ar(days) + ' يوم';
 }
 function cardExam(x){
   var d = new Date(x.start);
@@ -319,7 +359,8 @@ function cardExam(x){
   var place = x.place || 'جامعة بني سويف الأهلية';
   return '<div class="exam card"><div class="dt"><b>' + day + '</b><span>' + mon + '</span></div>' +
     '<div style="flex:1;min-width:0"><h3 dir="auto">' + esc(x.name) + '</h3>' +
-    '<p>' + esc(place) + (x.online ? ' · أونلاين' : '') + '</p></div>' +
+    '<p>' + esc(place) + (x.online ? ' · أونلاين' : '') +
+      (isNaN(d) ? '' : ' · <bdi dir="ltr">' + ar(d.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' })) + '</bdi>') + '</p></div>' +
     '<span class="cd">' + esc(countdown(x.start)) + '</span></div>';
 }
 function rowTable(t){
@@ -331,15 +372,14 @@ function rowTable(t){
 }
 
 function heroBlock(){
-  var pct = overallPct();
-  var done = 0, total = 0;
-  DATA.videos.forEach(function(v){ total += topicsOf(v).length; done += doneOf(v).filter(Boolean).length; });
-  return '<div class="hero card"><div><div class="num" dir="ltr">' + ar(pct) + '%</div><div class="lab">من المنهج</div></div>' +
-    '<div style="flex:1;min-width:170px"><div class="track"><i style="width:' + pct + '%"></i></div>' +
-    '<div class="counts"><span>' + ar(DATA.videos.length) + ' فيديو</span><span>' + ar(DATA.books.length) + ' كتاب</span>' +
-    '<span>' + ar(DATA.playlists.length) + ' كورس</span><span>' + ar(DATA.tables.length) + ' ملف</span></div></div></div>';
+  var st = overallStat();
+  return '<div class="hero card"><div class="numwrap"><div class="num" dir="ltr">' + ar(st.pct) + '%</div>' +
+    '<div class="lab">أنت خلصت قد إيه من الجراحة</div></div>' +
+    '<div style="flex:1;min-width:170px"><div class="track big"><i style="width:' + st.pct + '%"></i></div>' +
+    '<div class="counts"><span>خلصت ' + ar(st.done) + ' من ' + ar(st.total) + ' موضوع</span>' +
+    '<span>' + ar(DATA.videos.length) + ' فيديو</span><span>' + ar(DATA.playlists.length) + ' كورس</span>' +
+    '<span>' + ar(DATA.books.length) + ' كتاب</span></div></div></div>';
 }
-
 function viewHome(){
   var last = null;
   try { last = localStorage.getItem('sh_last'); } catch(e){}
@@ -347,7 +387,7 @@ function viewHome(){
   var html = heroBlock();
   html += '<div class="sechead"><span class="bar"></span><h2>الامتحانات</h2>' +
       '<a class="more" href="#/exams">الكل</a></div><div class="rows">' +
-      (DATA.exams.length ? DATA.exams.slice(0,3).map(cardExam).join('') : '<div class="empty card">مفيش امتحانات قادمة</div>') + '</div>';
+      (DATA.exams.length ? DATA.exams.map(cardExam).join('') : '<div class="empty card">مفيش امتحانات قادمة</div>') + '</div>';
   if (lastV) {
     html += '<div class="sechead"><span class="bar"></span><h2>كمّل من حيث وقفت</h2></div>' +
       '<div class="rows">' + rowVideo(lastV) + '</div>';
@@ -364,7 +404,7 @@ function viewHome(){
   return html;
 }
 function viewCourses(){
-  return '<div class="sechead"><span class="bar"></span><h2>الكورسات</h2></div><div class="rows">' +
+  return '<div class="sechead"><span class="bar"></span><h2>الكورسات</h2></div><div class="cgrid">' +
     DATA.playlists.map(rowCourse).join('') + '</div>';
 }
 function viewVideos(){
