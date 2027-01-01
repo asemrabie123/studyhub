@@ -580,6 +580,7 @@ function viewWatch(id){
     }).join('');
   } else {
     var tps = topicsFor(v), arr = PROG[v.id] || [];
+    if (v.topicsLimit) tps = tps.slice(0, v.topicsLimit);
     rows = tps.length ? tps.map(function(t){
       var i = (t.i == null ? 0 : t.i), done = arr.indexOf(i) >= 0;
       return '<div class="tp' + (done ? ' done' : '') + '">' +
@@ -588,6 +589,7 @@ function viewWatch(id){
         (t.start != null ? '<a class="tc" href="javascript:void 0" data-seek="' + t.start + '">' + (t.approx ? '≈ ' : '') + esc(t.t || '') + '</a>' : '') +
         '</div>';
     }).join('') : '<div class="empty">مفيش مواضيع مسجلة للفيديو ده</div>';
+    if (v.topicsNote) rows += '<div class="chhead note">' + esc(v.topicsNote) + '</div>';
     head = '<div class="chhead note">مفيش فصول بتوقيتات مسجلة للفيديو ده — دي مواضيعه بس.</div>';
   }
   return '<a class="back" href="#/course/' + encodeURIComponent(v.subject || '') + '">' + ICON.chev + ' ' + esc(v.subject || 'الكورسات') + '</a>' +
