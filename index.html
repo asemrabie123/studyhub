@@ -127,6 +127,7 @@
   .excirc .cn{font-size:18px;font-weight:700;color:var(--acc);line-height:1;margin-top:-3px}
   .excirc .cu{position:absolute;bottom:13px;left:0;right:0;text-align:center;white-space:nowrap;font-size:9px;font-weight:700;color:var(--ink2);line-height:1}
   .exname{font-size:10.5px;font-weight:700;line-height:1.25;color:var(--ink);overflow-wrap:break-word;word-break:normal}
+  .exdate{font-size:9.5px;font-weight:700;color:var(--ink2);line-height:1.25;overflow-wrap:break-word}
   .explace{font-size:9px;color:var(--ink2);line-height:1.35;overflow-wrap:break-word}
   .extime{font-size:10px;font-weight:700;color:var(--acc)}
   .exflag{font-size:9px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:999px;
@@ -539,6 +540,19 @@ function remaining(iso){
   if (mm >= 1) return { big: ar(mm), unit: 'دقيقة', frac: hrs / 24 };
   return { big: ar(Math.max(0, Math.floor(ms / 1000))), unit: 'ثانية', frac: 0 };
 }
+function exDateText(x){
+  var d = new Date(String(x.start || ''));
+  if (isNaN(d.getTime())) return '';
+  var s = dateAr(x.start);
+  if (!s) return '';
+  var e = new Date(String(x.end || ''));
+  if (!isNaN(e.getTime()) && (e.getFullYear() !== d.getFullYear() || e.getMonth() !== d.getMonth() || e.getDate() !== d.getDate())){
+    s = (e.getFullYear() === d.getFullYear() && e.getMonth() === d.getMonth())
+      ? ar(d.getDate()) + ' \u2013 ' + dateAr(x.end)
+      : s + ' \u2013 ' + dateAr(x.end);
+  }
+  return s;
+}
 function cardExam(x){
   if (x.postponed){
     var pl = x.online ? 'أونلاين' : (x.place || 'جامعة بني سويف الأهلية');
@@ -549,6 +563,7 @@ function cardExam(x){
         '<span class="pausemark" aria-hidden="true"></span>' +
       '</div>' +
       '<div class="exname" dir="auto">' + esc(x.name) + '</div>' +
+      (exDateText(x) ? '<div class="exdate">' + esc(exDateText(x)) + '</div>' : '') +
       '<div class="exflag post">مؤجل — الأسبوع الجاي</div>' +
       '<div class="explace">' + esc(pl) + '</div>' +
     '</div>';
@@ -565,6 +580,7 @@ function cardExam(x){
       '<span class="cn">' + r.big + '</span><span class="cu">' + r.unit + '</span>' +
     '</div>' +
     '<div class="exname" dir="auto">' + esc(x.name) + '</div>' +
+    (exDateText(x) ? '<div class="exdate">' + esc(exDateText(x)) + '</div>' : '') +
     (x.preliminary ? '<div class="exflag">مبدئي</div>' : '') +
     '<div class="explace">' + esc(place) + '</div>' +
     (time ? '<div class="extime">' + time + '</div>' : '') +
